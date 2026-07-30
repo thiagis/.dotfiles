@@ -743,19 +743,33 @@ cmd_update() {
     __require_no_args update "$@" || return 1
     __print_header "Updating dotfiles"
 
-    local dotfiles_upstream
-    dotfiles_upstream="$(git -C "$DOTFILES_DIR" config --get remote.origin.url || true)"
-    if [[ "$dotfiles_upstream" == *"dmmulroy/.dotfiles"* ]]; then
-        __print_error "Refusing to pull from dmmulroy/.dotfiles. Configure this repo to your own fork before running dot update."
-        return 1
+    local upstream_remote upstream_url
+    upstream_remote="upstream"
+    upstream_url="$(git -C "$DOTFILES_DIR" config --get remote.${upstream_remote}.url || true)"
+    if [[ -z "$upstream_url" ]]; then
+        upstream_remote="origin"
+        upstream_url="$(git -C "$DOTFILES_DIR" config --get remote.${upstream_remote}.url || true)"
     fi
 
-    __print_info "Pulling latest changes..."
-    if git -C "$DOTFILES_DIR" pull; then
-        __print_success "Repository updated"
+    if [[ "$upstream_url" == *"dmmulroy/.dotfiles"* ]]; then
+        __print_info "Fetching upstream dotfiles for manual review..."
+        if git -C "$DOTFILES_DIR" fetch "$upstream_remote"; then
+            __print_success "Fetched ${upstream_remote}; no upstream changes were merged automatically"
+            __print_info "Review with: git -C ~/.dotfiles log --oneline HEAD..${upstream_remote}/main"
+            __print_info "Diff with:   git -C ~/.dotfiles diff HEAD..${upstream_remote}/main -- home/.config/git home/.pi dot"
+            __print_info "Apply only after review with: git -C ~/.dotfiles merge ${upstream_remote}/main"
+        else
+            __print_error "Failed to fetch upstream dotfiles"
+            return 1
+        fi
     else
-        __print_error "Failed to update repository"
-        return 1
+        __print_info "Pulling latest changes..."
+        if git -C "$DOTFILES_DIR" pull; then
+            __print_success "Repository updated"
+        else
+            __print_error "Failed to update repository"
+            return 1
+        fi
     fi
     
     __print_info "Updating Homebrew..."

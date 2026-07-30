@@ -1,4 +1,3 @@
-[user]
-	email = "daniel.torres@qubitstack.ai"
-	name = "Daniel Torres"
-	signingkey = "/Users/daniel/.ssh/id_ed25519.pub"
+# Work-specific Git defaults belong here only when they are safe to track.
+# Do not put personal identity, company identity, or signing keys in this file.
+# Machine-local identity is loaded last from ~/.config/git/personal_config.

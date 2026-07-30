@@ -44,12 +44,10 @@
 [tag]
 	gpgSign = true
 
-[user]
-	email = daniel.torres@qubitstack.ai
-	name = Daniel Torres
-	signingkey = /Users/daniel/.ssh/id_ed25519.pub
-
 [includeIf "gitdir:~/Code/work/"]
 	path = "~/.config/git/work_config"
-[gpg "ssh"]
-	allowedSignersFile = /Users/daniel/.config/git/allowed_signers
+
+# Keep local identity/signing in an untracked machine-local file.
+# This include intentionally comes last so it overrides upstream dotfile identity.
+[include]
+	path = "~/.config/git/personal_config"
